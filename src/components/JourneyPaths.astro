@@ -8,7 +8,7 @@ import { JOURNEYS } from '../data/journeys';
       <h3>{j.title}</h3>
       <p class="journey-analogy">人でいうと「{j.analogy}」</p>
       <p>{j.description}</p>
-      <span class="journey-link">{j.title === '直す' ? '悩みから探す' : 'ガイドを読む'}</span>
+      <span class="journey-link">{j.linkLabel}</span>
     </a>
   ))}
 </div>

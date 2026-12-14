@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import JourneyPaths from '../components/JourneyPaths.astro';
+import { JOURNEYS } from '../data/journeys';
 import { SITE } from '../config';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { EVIDENCE, EVIDENCE_IDS, PHASES } from '../data/taxonomy';
@@ -49,27 +50,32 @@ import { EVIDENCE, EVIDENCE_IDS, PHASES } from '../data/taxonomy';
       <h3>手持ちの資源から、小さく試す</h3>
       <p>エフェクチュエーションとは、いま持っている知識・経験・人とのつながりから、できることを始め、協力者と一緒に可能性を育てる考え方です。失ってよい時間やお金の範囲を先に決め、小さな行動から学びます。<a href="/lessons/02-means-and-affordable-loss/">講座02で、手持ちの手段と許容損失を整理します。</a></p>
 
-      <h2 id="ways">好きなところから学ぶ、5つの入り方</h2>
-      <p>順番に読む必要はありません。いまの状況に合わせて、入口を選んでください。</p>
+      <h2 id="ways">使い方：入口を選ぶ → 講座で学ぶ → ワークで試す</h2>
+      <p>順番に読む必要はありません。まず、いまの事業に近い入口を一つ選んでください。</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>こんなとき</th><th>入口</th></tr></thead>
           <tbody>
-            <tr><td>自分の事業がどの段階か分からない</td><td><a href="/diagnosis/">フェーズ・ループ診断</a>で現在地を確かめる</td></tr>
-            <tr><td>具体的な悩みがある</td><td><a href="/symptoms/">悩みから探す</a>で、見立てと処方を読む</td></tr>
-            <tr><td>段階はだいたい分かっている</td><td><a href="/phases/">フェーズ別ガイド</a>から、そのフェーズの講座へ</td></tr>
-            <tr><td>特定のテーマを深めたい</td><td><a href="/lessons/">講座一覧</a>のマトリクス、<a href="/loops/">8つの経営ループ</a>、<a href="/themes/">横断テーマ</a></td></tr>
-            <tr><td>とにかく手を動かしたい</td><td><a href="/plan-90/">90日で事業を動かす</a>と<a href="/worksheets/">ワークシート</a></td></tr>
+            {JOURNEYS.map((j) => (
+              <tr><td>{j.when}</td><td><a href={j.href}>{j.title}</a>（{j.label}）</td></tr>
+            ))}
+            <tr><td>どれに当てはまるか分からない</td><td><a href="/diagnosis/">診断</a>で現在地を確かめる</td></tr>
           </tbody>
         </table>
       </div>
+      <ol>
+        <li><strong>入口を選ぶ。</strong>入口のガイドで、その段階の到達点・つまずき・卒業条件を確かめます。</li>
+        <li><strong>講座で考え方をつかむ。</strong>入口ごとに3〜5本の<a href="/lessons/">講座</a>があります。1本60分ほどです。</li>
+        <li><strong>ワークに書き、90日で試す。</strong>講座についている<a href="/worksheets/">ワークシート</a>に自分の事業を書き込み、<a href="/plan-90/">90日プラン</a>で一度回してみます。</li>
+      </ol>
+      <p>特定の経営の機能を鍛えたいときは<a href="/loops/">8つの経営ループ</a>、分野をまたぐ論点は<a href="/themes/">横断テーマ</a>から読めます。</p>
 
-      <h2 id="structure">2つの軸：フェーズとループ</h2>
+      <h2 id="structure">4つの入口を支える2つの軸：フェーズとループ</h2>
       <p>
-        <strong>フェーズ</strong>は事業の段階です（{PHASES['0-1'].label} {PHASES['0-1'].name}／{PHASES['1-10'].label} {PHASES['1-10'].name}／{PHASES['10-100'].label} {PHASES['10-100'].name}）。売上や人数ではなく、顧客課題の不確実性と提供方法の再現性で、<strong>事業ごと</strong>に判定します。新しい事業を始めるたびに0→1に戻り、複数のフェーズが同時に走るのが普通です。
+        <strong>フェーズ</strong>は事業の段階で、「始める＝0→1」「伸ばす＝1→10」「続ける＝10→100」に対応します（{PHASES['0-1'].label} {PHASES['0-1'].name}／{PHASES['1-10'].label} {PHASES['1-10'].name}／{PHASES['10-100'].label} {PHASES['10-100'].name}）。売上や人数ではなく、顧客課題の不確実性と提供方法の再現性で、<strong>事業ごと</strong>に判定します。新しい事業を始めるたびに0→1に戻り、複数のフェーズが同時に走るのが普通です。
       </p>
       <p>
-        <strong>経営ループ</strong>は経営の機能です（SEARCH・POSITION・EXPERIMENT・SERVE・LEARN・TRUST・SYSTEMIZE・RENEW）。順番に習得する階段ではなく、症状に合わせて選ぶ「診断と介入」の体系です。
+        <strong>経営ループ</strong>は経営の機能です（SEARCH・POSITION・EXPERIMENT・SERVE・LEARN・TRUST・SYSTEMIZE・RENEW）。順番に習得する階段ではなく、症状に合わせて選ぶ「診断と介入」の体系で、主に「直す」で使います。
       </p>
       <p>フェーズごとに、重心となるループが移ります。</p>
       <div class="table-wrap">
@@ -105,7 +111,8 @@ import { EVIDENCE, EVIDENCE_IDS, PHASES } from '../data/taxonomy';
 
       <h2 id="pages">各ページのつくり</h2>
       <ul>
-        <li><strong>フェーズ別ガイド</strong>：到達点、中核の問い、中核概念、実践ステップ、ヘルスケアでの注意、つまずき、文献、卒業条件</li>
+        <li><strong>直す</strong>：悩み（症状）ごとに、よくある状態、見立て、処方、読む講座とワークシート</li>
+        <li><strong>入口のガイド（始める・伸ばす・続ける）</strong>：到達点、中核の問い、中核概念、実践ステップ、ヘルスケアでの注意、つまずき、文献、卒業条件</li>
         <li><strong>講座</strong>：できるようになること、所要時間、前提 → 問い → 考え方 → 具体例 → 判断に使う問い → 実践課題 → 実践記録 → 根拠と出典</li>
         <li><strong>ワークシート</strong>：ブラウザで記入し、印刷・Markdownで保存（入力はこの端末のブラウザにだけ保存）</li>
       </ul>

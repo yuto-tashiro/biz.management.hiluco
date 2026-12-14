@@ -4,18 +4,19 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { getCollection } from 'astro:content';
 import { getLessons, lessonHref, lessonsByPhase } from '../../lib/content';
 import { PHASE_IDS, PHASES } from '../../data/taxonomy';
+import { JOURNEY_BY_PHASE } from '../../data/journeys';
 
 const entries = await getCollection('phases');
 const lessons = await getLessons();
 const summaryOf = (p: string) => entries.find((e) => e.data.phase === p)?.data.summary ?? '';
 ---
 
-<Base title="フェーズ別ガイド" description="0→1・1→10・10→100の3つのフェーズごとに、中核の問い、実践ステップ、つまずき、卒業条件をまとめたガイド。">
+<Base title="3つのフェーズを比べる" description="始める（0→1）・伸ばす（1→10）・続ける（10→100）の3つのフェーズごとに、中核の問い、実践ステップ、つまずき、卒業条件をまとめたガイド。">
   <div class="container">
     <header class="page-head">
-      <Breadcrumbs items={[{ label: 'フェーズ別ガイド' }]} />
+      <Breadcrumbs items={[{ label: '3つのフェーズを比べる' }]} />
       <span class="kicker">PHASES</span>
-      <h1>フェーズ別ガイド</h1>
+      <h1>3つのフェーズを比べる</h1>
       <p class="lead">
         事業は「手持ちから利益をつくる（0→1）」「伸びるものを見極めて体系化する（1→10）」「仕組みと仲間で広げる（10→100）」の3段階で考えます。売上や人数ではなく、顧客課題の不確実性と提供方法の再現性で判定する、学習のための目安です。
       </p>
@@ -28,13 +29,13 @@ const summaryOf = (p: string) => entries.find((e) => e.data.phase === p)?.data.s
       </p>
     </div>
 
-    <p class="measure">HILUCO Methodsの「始める・伸ばす・続ける」を、3つのフェーズで具体化しています。「直す」は全フェーズを横断します。不具合が気になるときは、<a href="/symptoms/">悩みから探す</a>から見立てと次の一手を選んでください。</p>
+    <p class="measure">HILUCO Methodsの「始める・伸ばす・続ける」を、3つのフェーズで具体化しています。「直す」は全フェーズを横断します。不具合が気になるときは、<a href="/symptoms/">直す</a>から見立てと次の一手を選んでください。</p>
 
     <div class="phase-map">
       {
         PHASE_IDS.map((p) => (
           <a class={`phase-col phase-${p}`} href={`/phases/${p}/`}>
-            <span class="phase-label">{PHASES[p].label}</span>
+            <span class="phase-label">{JOURNEY_BY_PHASE[p].title}｜{PHASES[p].label}</span>
             <span class="phase-name">{PHASES[p].name}</span>
             <p>
               <strong>{PHASES[p].reach}</strong>
@@ -64,7 +65,7 @@ const summaryOf = (p: string) => entries.find((e) => e.data.phase === p)?.data.s
                 <tr>
                   <th scope="row">
                     <a class={`phase-badge phase-${p}`} href={`/phases/${p}/`}>
-                      {PHASES[p].label} {PHASES[p].name}
+                      {JOURNEY_BY_PHASE[p].title}｜{PHASES[p].label} {PHASES[p].name}
                     </a>
                   </th>
                   <td style="min-width: 14rem">{PHASES[p].question}</td>

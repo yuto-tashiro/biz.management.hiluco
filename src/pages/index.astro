@@ -1,19 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import JourneyPaths from '../components/JourneyPaths.astro';
-import { getCollection } from 'astro:content';
 import { getLessons, getThemes, lessonHref, lessonsByPhase } from '../lib/content';
 import { SYMPTOMS } from '../data/symptoms';
 import { LOOPS } from '../data/loops';
 import { WORKSHEETS } from '../data/worksheets';
 import { BOOKS } from '../data/books';
-import { LOOP_NAMES, PHASE_IDS, PHASES } from '../data/taxonomy';
+import { JOURNEYS } from '../data/journeys';
+import { LOOP_NAMES, PHASES } from '../data/taxonomy';
 import { SITE } from '../config';
 
 const lessons = await getLessons();
 const themes = await getThemes();
-const phaseEntries = await getCollection('phases');
-const summaryOf = (p: string) => phaseEntries.find((e) => e.data.phase === p)?.data.summary ?? '';
 const featuredSymptoms = SYMPTOMS.filter((s) => ['unstable-revenue', 'too-busy', 'not-growing', 'future-anxiety'].includes(s.id));
 ---
 
@@ -40,109 +38,90 @@ const featuredSymptoms = SYMPTOMS.filter((s) => ['unstable-revenue', 'too-busy',
         <p>人が発達し、鍛え、回復し、歳を重ねるように、事業にも一生があります。<br class="desktop-break" />いま取り組みたいことから、読み始めてください。</p>
       </div>
       <JourneyPaths />
-      <p class="journey-note">「直す」はすべての段階にある課題です。3つの成長フェーズと、悩みから探す入口を組み合わせて使えます。</p>
+      <p class="journey-note">「直す」はすべての段階にある課題です。段階は会社全体ではなく事業ごとに考えます。新しい事業を始めれば、その事業は「始める」に戻ります。迷ったら<a href="/diagnosis/">診断</a>で現在地を確かめてください。</p>
     </div>
   </section>
   <div class="container home-content">
-    <section class="section">
+    <section class="section" aria-labelledby="howto-title">
       <div class="section-head">
-        <h2>好きなところから学ぶ</h2>
+        <h2 id="howto-title">使い方は3ステップ</h2>
+        <a href="/start/">はじめに（使い方）</a>
+      </div>
+      <ol class="home-steps" role="list">
+        <li>
+          <span class="step-no">STEP 1</span>
+          <strong>入口を選ぶ</strong>
+          <span>「始める・伸ばす・直す・続ける」から、いまの事業に近いものを選びます。迷ったら<a href="/diagnosis/">診断</a>（11問＋24問）で現在地を確かめます。</span>
+        </li>
+        <li>
+          <span class="step-no">STEP 2</span>
+          <strong>講座で考え方をつかむ</strong>
+          <span>入口ごとに3〜5本の講座があります。1本60分ほど。順番どおりに読む必要はありません。</span>
+        </li>
+        <li>
+          <span class="step-no">STEP 3</span>
+          <strong>ワークに書き、90日で試す</strong>
+          <span><a href="/worksheets/">ワークシート</a>（{WORKSHEETS.length}種）に自分の事業を書き込み、<a href="/plan-90/">90日プラン</a>で一度回してみます。</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="by-journey-title">
+      <div class="section-head">
+        <h2 id="by-journey-title">入口ごとの講座と悩み</h2>
+        <a href="/lessons/">講座一覧（{lessons.length}講座）</a>
+      </div>
+      <div class="journey-columns">
+        {
+          JOURNEYS.map((j) =>
+            j.phase ? (
+              <div class={`card phase-card phase-${j.phase}`}>
+                <h3>
+                  <a href={j.href}>{j.title}</a>
+                </h3>
+                <p class="hint">
+                  {PHASES[j.phase].label} {PHASES[j.phase].name}｜{j.when}
+                </p>
+                <ol class="lesson-mini">
+                  {lessonsByPhase(lessons, j.phase).map((l) => (
+                    <li>
+                      <a href={lessonHref(l)}>
+                        <span class="num">{l.data.no}</span> {l.data.title}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : (
+              <div class="card fix-card">
+                <h3>
+                  <a href={j.href}>{j.title}</a>
+                </h3>
+                <p class="hint">全フェーズ｜{j.when}</p>
+                <ul class="lesson-mini">
+                  {featuredSymptoms.map((s) => (
+                    <li>
+                      <a href={`/symptoms/#${s.id}`}>{s.title}</a>
+                    </li>
+                  ))}
+                  <li>
+                    <a href={j.href}>ほかの悩み（全{SYMPTOMS.length}件）</a>
+                  </li>
+                </ul>
+              </div>
+            ),
+          )
+        }
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="deepen-title">
+      <div class="section-head">
+        <h2 id="deepen-title">深める・調べる</h2>
         <a href="/search/">サイト内検索</a>
       </div>
-      <div class="entry-grid">
-        <a class="entry" href="/phases/"><strong>フェーズから</strong><span>0→1・1→10・10→100。いまの事業の段階で読む</span></a>
-        <a class="entry" href="/symptoms/"><strong>悩みから</strong><span>売上が不安定、忙しすぎる、伸びない、将来が不安</span></a>
-        <a class="entry" href="/lessons/"><strong>講座から</strong><span>12講座を、フェーズ×ループのマトリクスで選ぶ</span></a>
-        <a class="entry" href="/loops/"><strong>経営ループから</strong><span>SEARCHからRENEWまで、8つの経営の機能</span></a>
-        <a class="entry" href="/plan-90/"><strong>90日プランで</strong><span>週4〜6時間で、ループを一度回してみる</span></a>
-        <a class="entry" href="/worksheets/"><strong>ワークシートで</strong><span>{WORKSHEETS.length}種類。ブラウザで書いて、印刷・保存</span></a>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <h2>3つのフェーズと横断テーマ</h2>
-        <a href="/phases/">フェーズ別ガイド</a>
-      </div>
-      <div class="phase-map">
-        {
-          PHASE_IDS.map((p) => (
-            <a class={`phase-col phase-${p}`} href={`/phases/${p}/`}>
-              <span class="phase-label">{PHASES[p].label}</span>
-              <span class="phase-name">{PHASES[p].name}</span>
-              <p>
-                <strong>{PHASES[p].reach}</strong>
-              </p>
-              <p>{summaryOf(p)}</p>
-            </a>
-          ))
-        }
-      </div>
-      <div class="cross-band">
-        <strong>全フェーズを支える</strong>
-        {themes.map((t) => <a href={`/themes/${t.id}/`}>{t.data.title}</a>)}
-      </div>
-      <p class="hint" style="margin-top:0.75rem">
-        フェーズは会社全体ではなく事業ごとに判定します。新しい事業を始めるたびに0→1に戻り、複数のフェーズが同時に走るのが普通です。
-      </p>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <h2>いま、こんな状態ですか？</h2>
-        <a href="/symptoms/">悩みの一覧（{SYMPTOMS.length}件）</a>
-      </div>
-      <div class="grid-2">
-        {
-          featuredSymptoms.map((s) => (
-            <a class="card" href={`/symptoms/#${s.id}`}>
-              <h3>{s.title}</h3>
-              <p>{s.prescription}</p>
-              <div class="meta">
-                {s.loops.map((l) => (
-                  <span class="chip chip-loop">{LOOP_NAMES[l].en}</span>
-                ))}
-              </div>
-            </a>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <h2>12の講座</h2>
-        <a href="/lessons/">講座一覧とマトリクス</a>
-      </div>
-      <div class="grid">
-        {
-          PHASE_IDS.map((p) => (
-            <div class={`card phase-card phase-${p}`}>
-              <div class="meta">
-                <span class={`phase-badge phase-${p}`}>
-                  {PHASES[p].label} {PHASES[p].name}
-                </span>
-              </div>
-              <ol class="lesson-mini">
-                {lessonsByPhase(lessons, p).map((l) => (
-                  <li>
-                    <a href={lessonHref(l)}>
-                      <span class="num">{l.data.no}</span> {l.data.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <h2>8つの経営ループ</h2>
-        <a href="/loops/">ループの考え方</a>
-      </div>
+      <p class="hint">入口から読み進めて、もっと知りたくなったときに使う参照資料です。</p>
+      <h3 class="sub-label">8つの経営ループ：経営の機能ごとに深める</h3>
       <div class="loop-strip">
         {
           LOOPS.map((l) => (
@@ -152,6 +131,24 @@ const featuredSymptoms = SYMPTOMS.filter((s) => ['unstable-revenue', 'too-busy',
             </a>
           ))
         }
+      </div>
+      <div class="cross-band">
+        <strong>横断テーマ</strong>
+        {themes.map((t) => <a href={`/themes/${t.id}/`}>{t.data.title}</a>)}
+      </div>
+      <div class="grid ref-grid">
+        <a class="card" href="/library/">
+          <h3>文献ライブラリ（{BOOKS.length}件）</h3>
+          <p>書籍・学術論文・公的資料を、フェーズ・テーマで絞り込み。</p>
+        </a>
+        <a class="card" href="/glossary/">
+          <h3>用語集</h3>
+          <p>エフェクチュエーション、VRIO、ロジックモデルなど、サイトで使う言葉。</p>
+        </a>
+        <a class="card" href="/about/">
+          <h3>根拠と運営方針</h3>
+          <p>研究知見・公的指針・書籍の提案・HILUCOの仮説を、5つの根拠ラベルで区別しています。</p>
+        </a>
       </div>
     </section>
 
@@ -176,21 +173,59 @@ const featuredSymptoms = SYMPTOMS.filter((s) => ['unstable-revenue', 'too-busy',
       <p class="hint">相談・学習・理論研究を、いまの目的に合わせて行き来できます。<a href="/start/#methods">3つのサイトの使い分け</a></p>
     </section>
 
-    <section class="section grid-2">
-      <a class="card" href="/library/">
-        <span class="kicker" style="margin:0">LIBRARY</span>
-        <h3>文献ライブラリ（{BOOKS.length}件）</h3>
-        <p>指定17冊と、書籍・学術論文・公的資料を、フェーズ・テーマで絞り込み。</p>
-      </a>
-      <a class="card" href="/about/">
-        <span class="kicker" style="margin:0">EDITORIAL POLICY</span>
-        <h3>根拠と運営方針</h3>
-        <p>研究知見・公的指針・書籍の提案・HILUCOの仮説を、5つの根拠ラベルで区別しています。</p>
-      </a>
-    </section>
   </div>
 </Base>
 <style>
+  .home-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    counter-reset: step;
+  }
+  .home-steps li {
+    counter-increment: step;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+  }
+  .home-steps .step-no {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+  .home-steps strong {
+    font-size: 1.1rem;
+  }
+  .home-steps span:not(.step-no) {
+    font-size: 0.95rem;
+  }
+  .journey-columns {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .journey-columns h3 {
+    margin: 0 0 0.3rem;
+    font-size: 1.35rem;
+  }
+  .journey-columns h3 a {
+    text-decoration: none;
+  }
+  .sub-label {
+    font-size: 1rem;
+    margin: 1rem 0 0.6rem;
+  }
+  .ref-grid {
+    margin-top: 1rem;
+  }
   .lesson-mini {
     list-style: none;
     padding: 0;
