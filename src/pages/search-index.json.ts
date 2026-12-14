@@ -18,7 +18,7 @@ export const GET: APIRoute = async () => {
     docs.push({ t: `講座${l.data.no} ${l.data.title}`, u: `/lessons/${l.id}/`, k: '講座', s: l.data.summary, b: clip(`${l.data.goal} ${plainText(l.body ?? '')}`) });
   }
   for (const p of await getCollection('phases')) {
-    docs.push({ t: p.data.title, u: `/phases/${p.data.phase}/`, k: 'フェーズ', s: p.data.summary, b: clip(`${PHASES[p.data.phase].question} ${plainText(p.body ?? '')}`) });
+    docs.push({ t: p.data.title, u: `/phases/${p.data.phase}/`, k: 'ガイド', s: p.data.summary, b: clip(`${PHASES[p.data.phase].question} ${plainText(p.body ?? '')}`) });
   }
   for (const t of await getThemes()) {
     docs.push({ t: t.data.title, u: `/themes/${t.id}/`, k: '横断テーマ', s: t.data.summary, b: clip(plainText(t.body ?? '')) });
@@ -36,7 +36,7 @@ export const GET: APIRoute = async () => {
     docs.push({ t: w.title, u: `/worksheets/${w.id}/`, k: 'ワークシート', s: w.purpose, b: clip(w.fields.map((f) => `${f.label} ${f.hint ?? ''}`).join(' ')) });
   }
   for (const s of SYMPTOMS) {
-    docs.push({ t: s.title, u: `/symptoms/#${s.id}`, k: '悩み', s: s.prescription, b: `${s.signs} ${s.cause}` });
+    docs.push({ t: s.title, u: `/symptoms/#${s.id}`, k: '直す', s: s.prescription, b: `${s.signs} ${s.cause}` });
   }
   for (const c of CASES) {
     docs.push({ t: c.title, u: `/cases/#${c.id}`, k: c.kind === 'real' ? 'ケース（実例）' : 'ケース（仮例）', s: c.learning, b: `${c.situation} ${c.action}` });

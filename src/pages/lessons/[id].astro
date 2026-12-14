@@ -1,4 +1,5 @@
 ---
+import { JOURNEY_BY_PHASE } from '../../data/journeys';
 import SoronRef from '../../components/SoronRef.astro';
 import { render } from 'astro:content';
 import Article from '../../layouts/Article.astro';
@@ -37,7 +38,7 @@ const phase = PHASES[d.phase];
 <Article
   title={`${d.no}　${d.title}`}
   description={d.summary}
-  kicker={`講座 ${d.no}｜${phase.label} ${phase.name}`}
+  kicker={`講座 ${d.no}｜${JOURNEY_BY_PHASE[d.phase].title}（${phase.label} ${phase.name}）`}
   lead={d.summary}
   crumbs={[{ href: '/lessons/', label: '講座一覧' }, { label: `講座${d.no}` }]}
   headings={headings}

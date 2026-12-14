@@ -5,72 +5,106 @@ import PhaseBadge from '../components/PhaseBadge.astro';
 import LoopChip from '../components/LoopChip.astro';
 import { SYMPTOMS } from '../data/symptoms';
 import { WORKSHEET_BY_ID } from '../data/worksheets';
+import { JOURNEY_BY_ID, JOURNEY_BY_PHASE } from '../data/journeys';
+import { PHASE_IDS, PHASES } from '../data/taxonomy';
 import { getLessons, lessonHref, lessonsByNos } from '../lib/content';
 
 const lessons = await getLessons();
+const fix = JOURNEY_BY_ID.fix;
+const groups = PHASE_IDS.map((p) => ({ phase: p, journey: JOURNEY_BY_PHASE[p], items: SYMPTOMS.filter((s) => s.phase === p) })).filter(
+  (g) => g.items.length > 0,
+);
 ---
 
-<Base title="悩みから探す" description="売上が不安定、忙しすぎる、伸びない、将来が不安――いまの悩みから、読むべき講座・ループ・ワークシートを探す。">
+<Base title="直す：悩みから見立てる" description="売上が不安定、忙しすぎる、伸びない、将来が不安――いまの悩みから原因を見立て、読むべき講座とワークシートを選ぶ。">
   <div class="container">
     <header class="page-head">
-      <Breadcrumbs items={[{ label: '悩みから探す' }]} />
-      <span class="kicker">BY SYMPTOM</span>
-      <h1>悩みから探す</h1>
+      <Breadcrumbs items={[{ label: `${fix.title}（悩みから）` }]} />
+      <span class="kicker">{fix.title}｜{fix.label}</span>
+      <h1>直す：悩みから見立てる</h1>
       <p class="lead">
-        評価して、問題点を特定し、優先順位をつけて介入する。経営でも同じ考え方が使えます。いまの悩み（症状）に近いものを選ぶと、原因の見立てと、最初に読む講座・使うワークシートが分かります。
+        評価して、問題点を特定し、優先順位をつけて介入する。リハビリテーションと同じ考え方を、事業にも使います。いまの悩み（症状）に近いものを選ぶと、原因の見立てと、最初に読む講座・使うワークシートが分かります。
       </p>
     </header>
 
+    <div class="callout note" style="max-width: var(--measure)">
+      <div class="callout-title">悩みがうまく言葉にならないときは</div>
+      <p style="margin:0">
+        <a href="/diagnosis/#loops">8つの経営ループ診断（24問）</a>で、最も弱いところを確かめてから戻ってきてください。悩みは、どの段階の事業にも起こります。下の一覧は、起こりやすい段階ごとに並べています。
+      </p>
+    </div>
+
     <nav class="aside-box" aria-label="悩みの一覧" style="max-width: var(--measure)">
       <h2>悩みの一覧</h2>
-      <ul class="symptom-index">
-        {SYMPTOMS.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
-      </ul>
+      {
+        groups.map((g) => (
+          <>
+            <h3 class="symptom-group-label">
+              {g.journey.title}段階で起こりやすい（{PHASES[g.phase].label}）
+            </h3>
+            <ul class="symptom-index">
+              {g.items.map((s) => (
+                <li>
+                  <a href={`#${s.id}`}>{s.title}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        ))
+      }
     </nav>
 
     <div class="measure">
       {
-        SYMPTOMS.map((s) => (
-          <section class="section symptom" id={s.id}>
-            <h2>{s.title}</h2>
-            <div class="chips">
-              <PhaseBadge phase={s.phase} link withName />
-              {s.loops.map((l) => (
-                <LoopChip loop={l} />
-              ))}
-            </div>
-            <dl class="meta-table">
-              <dt>よくある状態</dt>
-              <dd>{s.signs}</dd>
-              <dt>見立て</dt>
-              <dd>{s.cause}</dd>
-              <dt>処方</dt>
-              <dd>
-                <strong>{s.prescription}</strong>
-              </dd>
-              <dt>読む・使う</dt>
-              <dd>
-                <ul style="margin:0; padding-left: 1.1rem">
-                  {lessonsByNos(lessons, s.lessons).map((l) => (
-                    <li>
-                      <a href={lessonHref(l)}>
-                        講座{l.data.no} {l.data.title}
-                      </a>
-                    </li>
+        groups.map((g) => (
+          <section class="section" aria-labelledby={`group-${g.phase}`}>
+            <h2 id={`group-${g.phase}`} class={`symptom-group phase-${g.phase}`}>
+              {g.journey.title}段階で起こりやすい悩み
+              <span class="hint">（{PHASES[g.phase].label} {PHASES[g.phase].name}。<a href={g.journey.href}>{g.journey.title}ガイド</a>）</span>
+            </h2>
+            {g.items.map((s) => (
+              <section class="symptom" id={s.id}>
+                <h3>{s.title}</h3>
+                <div class="chips">
+                  <PhaseBadge phase={s.phase} link withName />
+                  {s.loops.map((l) => (
+                    <LoopChip loop={l} />
                   ))}
-                  {s.worksheets.map((id) => (
-                    <li>
-                      <a href={`/worksheets/${id}/`}>ワークシート：{WORKSHEET_BY_ID[id]?.title}</a>
-                    </li>
-                  ))}
-                  {s.links?.map((l) => (
-                    <li>
-                      <a href={l.href}>{l.label}</a>
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </dl>
+                </div>
+                <dl class="meta-table">
+                  <dt>よくある状態</dt>
+                  <dd>{s.signs}</dd>
+                  <dt>見立て</dt>
+                  <dd>{s.cause}</dd>
+                  <dt>処方</dt>
+                  <dd>
+                    <strong>{s.prescription}</strong>
+                  </dd>
+                  <dt>読む・使う</dt>
+                  <dd>
+                    <ul style="margin:0; padding-left: 1.1rem">
+                      {lessonsByNos(lessons, s.lessons).map((l) => (
+                        <li>
+                          <a href={lessonHref(l)}>
+                            講座{l.data.no} {l.data.title}
+                          </a>
+                        </li>
+                      ))}
+                      {s.worksheets.map((id) => (
+                        <li>
+                          <a href={`/worksheets/${id}/`}>ワークシート：{WORKSHEET_BY_ID[id]?.title}</a>
+                        </li>
+                      ))}
+                      {s.links?.map((l) => (
+                        <li>
+                          <a href={l.href}>{l.label}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </dl>
+              </section>
+            ))}
           </section>
         ))
       }
@@ -78,15 +112,30 @@ const lessons = await getLessons();
   </div>
 </Base>
 <style>
+  .symptom-group-label {
+    font-size: 0.9rem;
+    margin: 1rem 0 0.3rem;
+    color: var(--ink-soft);
+  }
   .symptom-index {
     columns: 2 16rem;
     column-gap: 2rem;
   }
+  .symptom-group {
+    font-size: 1.35rem;
+    padding-left: 0.75rem;
+    border-left: 4px solid var(--phase);
+  }
+  .symptom-group .hint {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
   .symptom {
     margin: 2.2rem 0;
   }
-  .symptom h2 {
-    font-size: 1.25rem;
+  .symptom h3 {
+    font-size: 1.2rem;
     margin-bottom: 0.4rem;
   }
 </style>
