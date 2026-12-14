@@ -26,5 +26,5 @@ export const SITE = {
   contactLabel: '株式会社HILUCO（hiluco.jp）',
   /** サイト本文の最終確認日 */
   reviewedAt: '2026-10-11',
-  version: 'v0.1（草案）',
+  version: 'v0.2（草案）',
 } as const;

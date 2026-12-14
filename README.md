@@ -55,7 +55,7 @@ HILUCO Methods（https://hiluco.net/）の学習サイトです。ヘルスケ�
 
 講座ファイルの先頭（frontmatter）で、フェーズ・ループ・根拠（`sources`）・ワークシート・次に読む講座を指定します。`sources` の `label` は `guideline`（公的指針）／`research`（研究知見）／`book`（実務書の枠組み）／`hypothesis`（HILUCOの実務仮説）／`verified`（HILUCOの検証済み手順）のいずれかです。
 
-更新後は `npm run deploy` で再ビルド・公開できます。GitHub連携の自動デプロイは未設定です。
+`main` にマージすると、Cloudflare Workers Builds が自動で再ビルド・公開します。手動で公開する場合は `npm run deploy` を使います。
 
 ## ローカルで確認する
 
@@ -86,7 +86,7 @@ npm run deploy
 ```
 
 `npm run deploy` は型チェック・本番ビルド後にWorkersへデプロイします。
-GitHub更新時の自動デプロイは未設定です。Workers Buildsを利用する場合は本番ブランチ `main`、ビルドコマンド `npm run build`、デプロイコマンド `npx wrangler deploy` に設定してください。
+GitHubと連携した Workers Builds で、`main` の更新時に自動デプロイします（本番ブランチ `main`、ビルドコマンド `npm run build`、デプロイコマンド `npx wrangler deploy`）。
 
 ### 公開前レビューの間、閲覧者を限定したい場合
 
